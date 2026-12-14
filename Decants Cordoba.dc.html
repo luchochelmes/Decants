@@ -507,9 +507,24 @@ input{font-family:inherit}
             </label>
             <sc-if value="{{ isAndreani }}" hint-placeholder-val="{{ true }}">
               <label style="display:flex;flex-direction:column;gap:5px">
-                <span style="font-size:12px;font-weight:600;color:#5E584B">Dirección (calle, número, ciudad)</span>
+                <span style="font-size:12px;font-weight:600;color:#5E584B">Dirección (calle y número)</span>
                 <input value="{{ formDireccion }}" onChange="{{ onFormDireccion }}" autocomplete="street-address" style="border:1.5px solid {{ direccionBorder }};border-radius:10px;padding:12px 14px;font-size:15px;background:#FFFCF2;outline:none;width:100%"></input>
               </label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <label style="display:flex;flex-direction:column;gap:5px">
+                  <span style="font-size:12px;font-weight:600;color:#5E584B">Localidad</span>
+                  <input value="{{ formLocalidad }}" onChange="{{ onFormLocalidad }}" autocomplete="address-level2" style="border:1.5px solid {{ localidadBorder }};border-radius:10px;padding:12px 14px;font-size:15px;background:#FFFCF2;outline:none;width:100%"></input>
+                </label>
+                <label style="display:flex;flex-direction:column;gap:5px">
+                  <span style="font-size:12px;font-weight:600;color:#5E584B">Provincia</span>
+                  <select value="{{ formProvincia }}" onChange="{{ onFormProvincia }}" autocomplete="address-level1" style="border:1.5px solid {{ provinciaBorder }};border-radius:10px;padding:12px 14px;font-size:15px;background:#FFFCF2;outline:none;width:100%">
+                    <option value="">Elegí…</option>
+                    <sc-for list="{{ provinciaOptions }}" as="pr" hint-placeholder-count="0">
+                      <option value="{{ pr.value }}">{{ pr.label }}</option>
+                    </sc-for>
+                  </select>
+                </label>
+              </div>
               <div style="display:flex;flex-direction:column;gap:6px">
                 <label style="display:flex;flex-direction:column;gap:5px">
                   <span style="font-size:12px;font-weight:600;color:#5E584B">Código postal</span>
@@ -521,6 +536,13 @@ input{font-family:inherit}
                 <span style="font-size:12px;font-weight:600;color:#5E584B">Email (para el seguimiento del pedido)</span>
                 <input value="{{ formEmail }}" onChange="{{ onFormEmail }}" autocomplete="email" type="email" style="border:1.5px solid {{ emailBorder }};border-radius:10px;padding:12px 14px;font-size:15px;background:#FFFCF2;outline:none;width:100%"></input>
               </label>
+              <label style="display:flex;flex-direction:column;gap:5px">
+                <span style="font-size:12px;font-weight:600;color:#5E584B">¿A nombre de quién vas a transferir? (si es diferente a {{ formNombre }} {{ formApellido }})</span>
+                <input value="{{ formTransferName }}" onChange="{{ onFormTransferName }}" placeholder="Dejalo vacío si transferís vos mismo/a" style="border:1.5px solid #16140F;border-radius:10px;padding:12px 14px;font-size:15px;background:#FFFCF2;outline:none;width:100%"></input>
+              </label>
+              <sc-if value="{{ showShipTotal }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12px;color:#5E584B">{{ transferNote }}</span>
+              </sc-if>
             </sc-if>
             <sc-if value="{{ notAndreani }}" hint-placeholder-val="{{ false }}">
               <label style="display:flex;flex-direction:column;gap:5px">
@@ -533,9 +555,15 @@ input{font-family:inherit}
             </sc-if>
           </div>
           <div style="padding:20px 24px 24px;border-top:1.5px solid #16140F;display:flex;flex-direction:column;gap:14px;background:#FFFFFF">
+            <sc-if value="{{ showShipTotal }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div style="display:flex;justify-content:space-between;font-size:14px;color:#4A4538"><span>Subtotal</span><span>{{ subtotalTxt }}</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:14px;color:#4A4538"><span>Envío</span><span>{{ envioTxt }}</span></div>
+              </div>
+            </sc-if>
             <div style="display:flex;justify-content:space-between;align-items:baseline">
-              <span style="font-weight:600">Subtotal</span>
-              <span style="font-family:var(--font-sans);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:28px">{{ subtotalTxt }}</span>
+              <span style="font-weight:600">Total</span>
+              <span style="font-family:var(--font-sans);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:28px">{{ totalConEnvioTxt }}</span>
             </div>
             <button onClick="{{ confirmOrder }}" style="background:#16140F;color:#FFFCF2;border:none;border-radius:9px;padding:17px;font-weight:600;font-size:15px;white-space:nowrap">Confirmar pedido →</button>
           </div>
@@ -574,7 +602,7 @@ input{font-family:inherit}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;whatsapp&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;5493468640713&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;autoRotate&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1280, idx: 0, q: '', cat: 'todos', view: 'home', cart: [], open: false, now: Date.now(), method: 'andreani', cp: '', cpErr: false, done: false, toast: null, paused: false, dragging: false, dragDeg: 0, scrolled: false, catHover: -1, sprayed: false, detail: null, detailQty: 1, infoOpen: false, formNombre: '', formApellido: '', formTelefono: '', formDireccion: '', formEmail: '', formZona: '', formErr: false, products: [], offer: null, sortBy: 'pedidos', gracianoPhoto: '' };
+  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1280, idx: 0, q: '', cat: 'todos', view: 'home', cart: [], open: false, now: Date.now(), method: 'andreani', cp: '', cpErr: false, done: false, toast: null, paused: false, dragging: false, dragDeg: 0, scrolled: false, catHover: -1, sprayed: false, detail: null, detailQty: 1, infoOpen: false, formNombre: '', formApellido: '', formTelefono: '', formDireccion: '', formEmail: '', formZona: '', formLocalidad: '', formProvincia: '', formTransferName: '', formErr: false, products: [], offer: null, sortBy: 'pedidos', gracianoPhoto: '', shippingRates: [] };
 
   SUPABASE_URL = 'https://eismbrnbuhqmrpvkamxj.supabase.co';
   SUPABASE_KEY = 'sb_publishable_vezM1qG5XGm3wVJgdHx0ig_ujua9Oab';
@@ -609,6 +637,7 @@ class Component extends DCLogic {
     this.loadProducts();
     this.loadOffer();
     this.loadSiteSettings();
+    this.loadShippingRates();
 
     try {
       const savedCart = JSON.parse(localStorage.getItem('dc_cart') || '[]');
@@ -691,6 +720,16 @@ class Component extends DCLogic {
       this.setState({ gracianoPhoto: data.graciano_photo || '' });
     } catch (e) {
       console.error('No se pudo cargar la configuración del sitio', e);
+    }
+  }
+  async loadShippingRates() {
+    try {
+      this.db = this.db || window.supabase.createClient(this.SUPABASE_URL, this.SUPABASE_KEY);
+      const { data, error } = await this.db.from('shipping_rates').select('*').order('provincia');
+      if (error) throw error;
+      this.setState({ shippingRates: data || [] });
+    } catch (e) {
+      console.error('No se pudieron cargar los costos de envío', e);
     }
   }
   saveOrder(payload) {
@@ -1056,6 +1095,9 @@ class Component extends DCLogic {
     const isAndreani = s.method === 'andreani';
     const phoneValid = str => (str.match(/\d/g) || []).length >= 6;
     const invalidB = bad => bad ? '#C0392B' : '#16140F';
+    const shipRate = s.shippingRates.find(r => r.provincia === s.formProvincia);
+    const envioPrice = isAndreani && shipRate ? Number(shipRate.price) || 0 : 0;
+    const totalConEnvio = subtotal + envioPrice;
 
     const mobile = s.w < 760, sc = mobile ? Math.min(1, (s.w - 40) / 300) * .74 : 1;
     return {
@@ -1086,7 +1128,7 @@ class Component extends DCLogic {
       setAndreani: () => this.setState({ method: 'andreani' }), setCba: () => this.setState({ method: 'cba' }),
       cp: s.cp, cpBorder: s.cpErr ? '#C0392B' : '#16140F',
       onCp: e => this.setState({ cp: e.target.value.replace(/\D/g, '').slice(0, 4), cpErr: false }),
-      shipNote: s.cpErr ? 'Ingresá un código postal válido (4 dígitos).' : s.cp.length === 4 ? `Envío a CP ${s.cp} por Andreani: te confirmamos el costo por WhatsApp.` : 'Ingresá tu CP para el envío a domicilio o sucursal (el costo se coordina por WhatsApp).',
+      shipNote: s.cpErr ? 'Ingresá un código postal válido (4 dígitos).' : s.cp.length === 4 ? `Envío a CP ${s.cp} por Andreani.` : 'Ingresá tu CP para el envío a domicilio o sucursal.',
       checkoutLabel: 'Continuar →',
       checkout: () => this.setState({ infoOpen: true }),
       notAndreani: !isAndreani,
@@ -1097,6 +1139,10 @@ class Component extends DCLogic {
       formDireccion: s.formDireccion, onFormDireccion: e => this.setState({ formDireccion: e.target.value, formErr: false }),
       formEmail: s.formEmail, onFormEmail: e => this.setState({ formEmail: e.target.value, formErr: false }),
       formZona: s.formZona, onFormZona: e => this.setState({ formZona: e.target.value, formErr: false }),
+      formLocalidad: s.formLocalidad, onFormLocalidad: e => this.setState({ formLocalidad: e.target.value, formErr: false }),
+      formProvincia: s.formProvincia, onFormProvincia: e => this.setState({ formProvincia: e.target.value, formErr: false }),
+      provinciaOptions: s.shippingRates.map(r => ({ value: r.provincia, label: `${r.provincia} — ${this.fmt(Number(r.price) || 0)}` })),
+      formTransferName: s.formTransferName, onFormTransferName: e => this.setState({ formTransferName: e.target.value }),
       formErr: s.formErr,
       nombreBorder: invalidB(s.formErr && !s.formNombre.trim()),
       apellidoBorder: invalidB(s.formErr && !s.formApellido.trim()),
@@ -1104,18 +1150,24 @@ class Component extends DCLogic {
       direccionBorder: invalidB(s.formErr && isAndreani && !s.formDireccion.trim()),
       emailBorder: invalidB(s.formErr && isAndreani && !/\S+@\S+\.\S+/.test(s.formEmail)),
       zonaBorder: invalidB(s.formErr && !isAndreani && !s.formZona.trim()),
-      formErrMsg: isAndreani ? 'Completá todos los campos con un teléfono y email válidos.' : 'Completá nombre, apellido, un teléfono válido y la zona.',
+      localidadBorder: invalidB(s.formErr && isAndreani && !s.formLocalidad.trim()),
+      provinciaBorder: invalidB(s.formErr && isAndreani && !s.formProvincia),
+      formErrMsg: isAndreani ? 'Completá todos los campos, elegí tu provincia y localidad, con un teléfono y email válidos.' : 'Completá nombre, apellido, un teléfono válido y la zona.',
       doneMsg: 'Te abrimos WhatsApp con el resumen de tu pedido: enviá el mensaje para confirmarlo con Graciano. Si no se abrió solo, escribinos directo.',
       backToCart: () => this.setState({ infoOpen: false }),
+      showShipTotal: isAndreani && !!s.formProvincia,
+      envioTxt: this.fmt(envioPrice), totalConEnvioTxt: this.fmt(totalConEnvio),
+      transferNote: `Transferís el total (${this.fmt(totalConEnvio)}) a nombre de los datos que pusiste arriba. Si vas a transferir desde la cuenta de otra persona, aclaralo abajo para que Graciano no lo rechace por no coincidir el nombre.`,
       confirmOrder: () => {
         const items = cartItems.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price, ...(i.isKit ? { picks: i.picks || [] } : {}) }));
         const lineLabel = i => i.isKit && i.picksTxt ? `• ${i.qty}× ${i.name} (${i.picksTxt})` : `• ${i.qty}× ${i.name}`;
+        const transferTxt = s.formTransferName.trim() ? `Transferencia a nombre de: ${s.formTransferName.trim()}` : `Transferencia a nombre de: ${s.formNombre.trim()} ${s.formApellido.trim()} (mismos datos del pedido)`;
         let infoMsg;
         if (isAndreani) {
           if (s.cp.length !== 4) return this.setState({ cpErr: true, formErr: true });
-          const valid = s.formNombre.trim() && s.formApellido.trim() && phoneValid(s.formTelefono) && s.formDireccion.trim() && /\S+@\S+\.\S+/.test(s.formEmail);
+          const valid = s.formNombre.trim() && s.formApellido.trim() && phoneValid(s.formTelefono) && s.formDireccion.trim() && s.formLocalidad.trim() && s.formProvincia && /\S+@\S+\.\S+/.test(s.formEmail);
           if (!valid) return this.setState({ formErr: true });
-          infoMsg = `¡Hola Graciano! Confirmo mi pedido por Andreani:\n${cartItems.map(lineLabel).join('\n')}\nTotal: ${this.fmt(subtotal)}\n\nDatos de envío:\n${s.formNombre} ${s.formApellido}\nTel: ${s.formTelefono}\nDirección: ${s.formDireccion}, CP ${s.cp}\nEmail para seguimiento: ${s.formEmail}`;
+          infoMsg = `¡Hola Graciano! Confirmo mi pedido por Andreani:\n${cartItems.map(lineLabel).join('\n')}\nSubtotal: ${this.fmt(subtotal)}\nEnvío a ${s.formProvincia}: ${this.fmt(envioPrice)}\nTotal: ${this.fmt(totalConEnvio)}\n\nDatos de envío:\n${s.formNombre} ${s.formApellido}\nTel: ${s.formTelefono}\nDirección: ${s.formDireccion}, ${s.formLocalidad}, ${s.formProvincia}, CP ${s.cp}\nEmail para seguimiento: ${s.formEmail}\n\n${transferTxt}`;
         } else {
           const valid = s.formNombre.trim() && s.formApellido.trim() && phoneValid(s.formTelefono) && s.formZona.trim();
           if (!valid) return this.setState({ formErr: true });
@@ -1126,14 +1178,17 @@ class Component extends DCLogic {
           method: s.method, items, subtotal,
           nombre: s.formNombre.trim(), apellido: s.formApellido.trim(), telefono: s.formTelefono.trim(),
           direccion: isAndreani ? s.formDireccion.trim() : '', email: isAndreani ? s.formEmail.trim() : '',
-          cp: isAndreani ? s.cp : '', zona: !isAndreani ? s.formZona.trim() : ''
+          cp: isAndreani ? s.cp : '', zona: !isAndreani ? s.formZona.trim() : '',
+          localidad: isAndreani ? s.formLocalidad.trim() : '', provincia: isAndreani ? s.formProvincia : '',
+          envio: isAndreani ? envioPrice : 0, total: isAndreani ? totalConEnvio : subtotal,
+          transfer_name: isAndreani ? (s.formTransferName.trim() || `${s.formNombre.trim()} ${s.formApellido.trim()}`) : ''
         });
         s.cart.forEach(it => {
           if (it.id === 'kit') (it.picks || []).forEach(pk => this.bumpStock(pk.id, -5 * it.qty));
           else this.bumpStock(it.id, -5 * it.qty);
         });
         this.persistCart([]);
-        this.setState({ done: true, cart: [], cp: '', infoOpen: false, formNombre: '', formApellido: '', formTelefono: '', formDireccion: '', formEmail: '', formZona: '', formErr: false });
+        this.setState({ done: true, cart: [], cp: '', infoOpen: false, formNombre: '', formApellido: '', formTelefono: '', formDireccion: '', formEmail: '', formZona: '', formLocalidad: '', formProvincia: '', formTransferName: '', formErr: false });
       },
       q: s.q, onQ: e => this.setState({ q: e.target.value }),
       sortBy: s.sortBy, onSortBy: e => this.setState({ sortBy: e.target.value }),

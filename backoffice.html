@@ -63,7 +63,7 @@ input,select{font-family:inherit;color:#16140F}
         </div>
       </div>
       <nav style="display:flex;flex-direction:column;gap:4px">
-        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="4">
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
           <button onClick="{{ n.go }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;border:none;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:600;text-align:left;background:{{ n.bg }};color:{{ n.fg }}">
             <span style="display:flex;align-items:center;gap:12px"><span style="font-family:var(--font-sans);font-weight:600;letter-spacing:.12em;font-size:11px;opacity:.7">{{ n.num }}</span><span>{{ n.label }}</span></span>
             <sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="background:#FFD400;color:#16140F;border-radius:999px;min-width:22px;height:22px;padding:0 6px;display:grid;place-items:center;font-family:var(--font-sans);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:11px">{{ n.badge }}</span></sc-if>
@@ -334,6 +334,27 @@ input,select{font-family:inherit;color:#16140F}
         </div>
       </sc-if>
 
+      <sc-if value="{{ vEnvios }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FFFFFF;border:1.5px solid #16140F;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:4px;max-width:640px">
+          <span style="font-family:var(--font-sans);font-weight:700;font-size:22px;letter-spacing:-.02em">Costo de envío por provincia</span>
+          <p style="margin:0;font-size:14px;color:#4A4538;line-height:1.5">Esto es solo para los pedidos por <strong>Andreani</strong>. El cliente elige su provincia al pagar y este monto se suma automáticamente al precio del carrito. Lo de "Córdoba Capital" sigue siendo aparte: ahí se coordina por WhatsApp como siempre, sin este cargo.</p>
+        </div>
+        <div style="background:#FFFFFF;border:1.5px solid #16140F;border-radius:24px;overflow:hidden;max-width:640px">
+          <sc-for list="{{ shippingRows }}" as="r" hint-placeholder-count="24">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 20px;border-bottom:1px solid rgba(22,20,15,.1)">
+              <span style="font-weight:600">{{ r.provincia }}</span>
+              <div style="display:flex;align-items:center;gap:4px;border:1.5px solid #16140F;border-radius:12px;padding:6px 10px;background:#FFFCF2">
+                <span style="font-weight:700">$</span>
+                <input value="{{ r.price }}" onChange="{{ r.onPrice }}" inputmode="numeric" style="border:none;background:transparent;width:90px;font-family:var(--font-sans);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:16px;outline:none;text-align:right"></input>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noShipping }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:40px;text-align:center;color:#5E584B">Cargando provincias…</div>
+          </sc-if>
+        </div>
+      </sc-if>
+
       <sc-if value="{{ vCuenta }}" hint-placeholder-val="{{ false }}">
         <div style="max-width:440px;display:flex;flex-direction:column;gap:18px">
         <div style="background:#FFFFFF;border:1.5px solid #16140F;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px">
@@ -377,9 +398,9 @@ input,select{font-family:inherit;color:#16140F}
   </main>
 
   <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
-    <nav style="position:fixed;left:10px;right:10px;bottom:10px;z-index:30;background:#16140F;border-radius:22px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
-      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="4">
-        <button onClick="{{ n.go }}" style="position:relative;border:none;border-radius:16px;padding:10px 4px;font-size:12px;font-weight:700;min-height:48px;background:{{ n.bg }};color:{{ n.fg }}">
+    <nav style="position:fixed;left:10px;right:10px;bottom:10px;z-index:30;background:#16140F;border-radius:22px;padding:6px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+        <button onClick="{{ n.go }}" style="position:relative;border:none;border-radius:16px;padding:10px 2px;font-size:11px;font-weight:700;min-height:48px;background:{{ n.bg }};color:{{ n.fg }}">
           {{ n.label }}
           <sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:4px;right:8px;background:#FFD400;color:#16140F;border:1.5px solid #16140F;border-radius:999px;min-width:18px;height:18px;font-size:11px;display:grid;place-items:center;font-family:var(--font-sans);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums">{{ n.badge }}</span></sc-if>
         </button>
@@ -439,6 +460,11 @@ input,select{font-family:inherit;color:#16140F}
             <span style="font-size:14px;color:#4A4538">{{ sel.contacto }}</span>
             <sc-if value="{{ selAndreani }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+                <span style="font-family:var(--font-sans);font-weight:600;letter-spacing:.12em;color:#5E584B;font-size:11px">ENVÍO Y TRANSFERENCIA</span>
+                <span style="font-size:14px">Envío: {{ sel.envioTxt }} · Total a cobrar: {{ sel.totalConEnvioTxt }}</span>
+                <span style="font-size:14px">Transferencia a nombre de: {{ sel.transferNameTxt }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
                 <span style="font-family:var(--font-sans);font-weight:600;letter-spacing:.12em;color:#5E584B;font-size:11px">N° DE SEGUIMIENTO ANDREANI</span>
                 <input value="{{ sel.tracking }}" onChange="{{ onTracking }}" placeholder="Ej: 360002345678910" style="border:1.5px solid {{ trkBorder }};border-radius:12px;padding:11px 14px;font-family:var(--font-sans);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:14px;background:#FFFCF2;outline:none"></input>
                 <span style="font-size:12px;color:#8A2A1A">{{ trkErr }}</span>
@@ -489,7 +515,8 @@ class Component extends DCLogic {
     acctUser: '', acctPass: '', acctPass2: '', acctErr: '',
     products: [],
     orders: [],
-    offer: null, offerErr: '', gracianoPhoto: ''
+    offer: null, offerErr: '', gracianoPhoto: '',
+    shippingRates: []
   };
   SUPABASE_URL = 'https://eismbrnbuhqmrpvkamxj.supabase.co';
   SUPABASE_KEY = 'sb_publishable_vezM1qG5XGm3wVJgdHx0ig_ujua9Oab';
@@ -501,6 +528,7 @@ class Component extends DCLogic {
     this.loadProducts();
     this.loadOffer();
     this.loadSiteSettings();
+    this.loadShippingRates();
 
     const { data: { session } } = await this.db().auth.getSession();
     this.setState({ authed: !!session, acctUser: session ? session.user.email : '' });
@@ -597,9 +625,10 @@ class Component extends DCLogic {
         createdAt: row.created_at,
         m: row.method, items: row.items || [],
         estado: row.estado,
-        dir: row.method === 'andreani' ? `${row.direccion}, CP ${row.cp}` : (row.zona || 'A coordinar'),
+        dir: row.method === 'andreani' ? `${row.direccion}, ${row.localidad || ''}, ${row.provincia || ''}, CP ${row.cp}` : (row.zona || 'A coordinar'),
         tel: row.method === 'andreani' ? `${row.email} · ${row.telefono}` : row.telefono,
-        tracking: row.tracking || ''
+        tracking: row.tracking || '',
+        envio: row.envio || 0, totalConEnvio: row.total || 0, transferName: row.transfer_name || ''
       }));
       this.setState({ orders });
     } catch (e) {
@@ -645,6 +674,22 @@ class Component extends DCLogic {
       console.error('No se pudo subir la foto', e);
       this.flash('Error subiendo la foto (¿creaste el bucket "site"?)');
     }
+  }
+  async loadShippingRates() {
+    try {
+      const { data, error } = await this.db().from('shipping_rates').select('*').order('provincia');
+      if (error) throw error;
+      this.setState({ shippingRates: data || [] });
+    } catch (e) {
+      console.error('No se pudieron cargar los costos de envío', e);
+      this.flash('Error cargando los costos de envío');
+    }
+  }
+  saveShippingRate(provincia, price) {
+    this.setState(s => ({ shippingRates: s.shippingRates.map(r => r.provincia === provincia ? { ...r, price } : r) }));
+    this.db().from('shipping_rates').update({ price }).eq('provincia', provincia).then(({ error }) => {
+      if (error) { console.error('No se pudo guardar el envío', error); this.flash('No se guardó el envío: ' + error.message); this.loadShippingRates(); }
+    });
   }
   async loadOffer() {
     try {
@@ -710,8 +755,8 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, mobile = s.w < 820;
     const pendingN = s.orders.filter(o => o.estado === 'Pendiente' || o.estado === 'Preparando').length;
-    const titles = { resumen: 'Resumen', pedidos: 'Pedidos', productos: 'Productos y stock', oferta: 'Oferta', cuenta: 'Cuenta' };
-    const nav = [['resumen', 'Resumen'], ['pedidos', 'Pedidos'], ['productos', 'Productos'], ['oferta', 'Oferta']].map(([k, l], i) => ({
+    const titles = { resumen: 'Resumen', pedidos: 'Pedidos', productos: 'Productos y stock', oferta: 'Oferta', envios: 'Envíos', cuenta: 'Cuenta' };
+    const nav = [['resumen', 'Resumen'], ['pedidos', 'Pedidos'], ['productos', 'Productos'], ['oferta', 'Oferta'], ['envios', 'Envíos']].map(([k, l], i) => ({
       label: l, num: '0' + (i + 1), go: () => this.setView(k),
       bg: s.view === k ? '#FFD400' : 'transparent', fg: s.view === k ? '#16140F' : (mobile ? '#FFFCF2' : '#D9D3C3'),
       badge: k === 'pedidos' && pendingN ? pendingN : false
@@ -743,6 +788,7 @@ class Component extends DCLogic {
     const sel = s.orders.find(o => o.id === s.sel);
     const selVM = sel ? {
       ...this.orderVM(sel), direccion: sel.dir, contacto: sel.tel,
+      envioTxt: this.fmt(sel.envio), totalConEnvioTxt: this.fmt(sel.totalConEnvio), transferNameTxt: sel.transferName || `${sel.cliente} (mismos datos del pedido)`,
       lines: sel.items.map(it => {
         const p = this.state.products.find(x => x.id === it.id);
         const house = it.picks && it.picks.length ? it.picks.map(pk => pk.name).join(', ') : (p ? p.house : '');
@@ -771,6 +817,12 @@ class Component extends DCLogic {
       onLoginKey: e => { if (e.key === 'Enter') this.doLogin(); },
       doLogin: () => this.doLogin(), logout: () => this.logout(), goCuenta: () => this.setView('cuenta'),
 
+      shippingRows: s.shippingRates.map(r => ({
+        provincia: r.provincia, price: r.price,
+        onPrice: e => this.saveShippingRate(r.provincia, +e.target.value.replace(/\D/g, '') || 0)
+      })),
+      noShipping: !s.shippingRates.length,
+
       gracianoPhoto: s.gracianoPhoto, noGracianoPhoto: !s.gracianoPhoto,
       onGracianoPhoto: e => { const f = e.target.files && e.target.files[0]; if (f) this.uploadGracianoPhoto(f); },
       acctUser: s.acctUser, onAcctUser: e => this.setState({ acctUser: e.target.value, acctErr: '' }),
@@ -781,7 +833,7 @@ class Component extends DCLogic {
       desktop: !mobile, mobile, mainPadB: mobile ? 90 : 0, nav,
       crumb: 'DECANTS CÓRDOBA · GRACIANO', title: titles[s.view],
       today: new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }),
-      vResumen: s.view === 'resumen', vPedidos: s.view === 'pedidos', vProductos: s.view === 'productos', vOferta: s.view === 'oferta', vCuenta: s.view === 'cuenta',
+      vResumen: s.view === 'resumen', vPedidos: s.view === 'pedidos', vProductos: s.view === 'productos', vOferta: s.view === 'oferta', vEnvios: s.view === 'envios', vCuenta: s.view === 'cuenta',
       kSalesLabel: salesLabel, kSales: this.fmt(sales), kPending: pendingN, kUnits: unitsAll, kAvg: this.fmt(activeOrders.length ? sales / activeOrders.length : 0), kDelivered,
       toPrepare: s.orders.filter(o => o.estado === 'Pendiente' || o.estado === 'Preparando').map(o => this.orderVM(o)),
       entregados, noEntregados: !entregados.length,
