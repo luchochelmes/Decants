@@ -266,7 +266,7 @@ input,select{font-family:inherit;color:#16140F}
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid rgba(22,20,15,.1)">
                 <div style="display:flex;align-items:center;gap:4px;border:1.5px solid #16140F;border-radius:12px;padding:6px 10px;background:#FFFCF2">
                   <span style="font-weight:700">$</span>
-                  <input value="{{ p.price }}" onChange="{{ p.onPrice }}" inputmode="numeric" style="border:none;background:transparent;width:70px;font-family:var(--font-sans);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:17px;outline:none"></input>
+                  <input value="{{ p.price }}" onChange="{{ p.onPrice }}" onFocus="{{ p.onPriceFocus }}" inputmode="numeric" style="border:none;background:transparent;width:70px;font-family:var(--font-sans);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:17px;outline:none"></input>
                 </div>
                 <div style="display:flex;gap:6px">
                   <button onClick="{{ p.minus }}" style="border:1.5px solid #16140F;border-radius:999px;background:transparent;padding:7px 11px;font-size:13px;font-weight:600;white-space:nowrap">−5 ml</button>
@@ -345,7 +345,7 @@ input,select{font-family:inherit;color:#16140F}
               <span style="font-weight:600">{{ r.provincia }}</span>
               <div style="display:flex;align-items:center;gap:4px;border:1.5px solid #16140F;border-radius:12px;padding:6px 10px;background:#FFFCF2">
                 <span style="font-weight:700">$</span>
-                <input value="{{ r.price }}" onChange="{{ r.onPrice }}" inputmode="numeric" style="border:none;background:transparent;width:90px;font-family:var(--font-sans);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:16px;outline:none;text-align:right"></input>
+                <input value="{{ r.price }}" onChange="{{ r.onPrice }}" onFocus="{{ r.onFocus }}" inputmode="numeric" style="border:none;background:transparent;width:90px;font-family:var(--font-sans);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:16px;outline:none;text-align:right"></input>
               </div>
             </div>
           </sc-for>
@@ -819,7 +819,8 @@ class Component extends DCLogic {
 
       shippingRows: s.shippingRates.map(r => ({
         provincia: r.provincia, price: r.price,
-        onPrice: e => this.saveShippingRate(r.provincia, +e.target.value.replace(/\D/g, '') || 0)
+        onPrice: e => this.saveShippingRate(r.provincia, +e.target.value.replace(/\D/g, '') || 0),
+        onFocus: e => e.target.select()
       })),
       noShipping: !s.shippingRates.length,
 
@@ -902,6 +903,7 @@ class Component extends DCLogic {
           onDescription: e => this.updProd(p.id, { description: e.target.value }),
           onCategory: e => this.updProd(p.id, { category: e.target.value }),
           onPrice: e => this.updProd(p.id, { price: +e.target.value.replace(/\D/g, '') || 0 }),
+          onPriceFocus: e => e.target.select(),
           onImage: e => { const f = e.target.files && e.target.files[0]; if (f) this.uploadImage(p.id, f); },
           minus: () => this.updProd(p.id, { stock_ml: Math.max(0, (p.stock_ml || 0) - 5) }),
           refill: () => { this.updProd(p.id, { stock_ml: 100 }); this.flash(`Frasco nuevo de ${p.name} cargado`); },

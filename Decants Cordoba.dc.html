@@ -638,6 +638,12 @@ class Component extends DCLogic {
     this.loadOffer();
     this.loadSiteSettings();
     this.loadShippingRates();
+    this.t3 = setInterval(() => {
+      this.loadProducts();
+      this.loadOffer();
+      this.loadSiteSettings();
+      this.loadShippingRates();
+    }, 30000);
 
     try {
       const savedCart = JSON.parse(localStorage.getItem('dc_cart') || '[]');
@@ -818,7 +824,7 @@ class Component extends DCLogic {
     });
   }
   componentWillUnmount() {
-    clearInterval(this.t1); clearInterval(this.t2); clearTimeout(this.tt); clearTimeout(this.sprayFallback); clearTimeout(this._dragResume);
+    clearInterval(this.t1); clearInterval(this.t2); clearInterval(this.t3); clearTimeout(this.tt); clearTimeout(this.sprayFallback); clearTimeout(this._dragResume);
     cancelAnimationFrame(this.raf); clearTimeout(this.safety);
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('scroll', this.onHeaderScroll);
