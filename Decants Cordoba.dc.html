@@ -1082,6 +1082,7 @@ class Component extends DCLogic {
 
     const cartItems = s.cart.map(x => {
       const p = this.find(x.id);
+      if (!p) return null;
       const isKit = x.id === 'kit';
       return {
         ...p, qty: x.qty, picks: x.picks, isKit,
@@ -1089,7 +1090,7 @@ class Component extends DCLogic {
         lineTxt: `${this.fmt(p.price)} · ${isKit ? '4 × 5 ml' : '5 ml'}`,
         inc: () => this.setQty(x.id, 1), dec: () => this.setQty(x.id, -1)
       };
-    });
+    }).filter(Boolean);
     const subtotal = cartItems.reduce((t, i) => t + i.price * i.qty, 0);
     const cartCount = s.cart.reduce((t, i) => t + i.qty, 0);
     const isAndreani = s.method === 'andreani';
