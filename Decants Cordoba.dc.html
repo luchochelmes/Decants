@@ -503,12 +503,12 @@ input{font-family:inherit}
             </label>
             <label style="display:flex;flex-direction:column;gap:5px">
               <span style="font-size:12px;font-weight:600;color:#5E584B">Teléfono</span>
-              <input value="{{ formTelefono }}" onChange="{{ onFormTelefono }}" autocomplete="tel" inputmode="tel" style="border:1.5px solid {{ telefonoBorder }};border-radius:10px;padding:12px 14px;font-size:15px;background:#FFFCF2;outline:none;width:100%"></input>
+              <input value="{{ formTelefono }}" onChange="{{ onFormTelefono }}" autocomplete="tel" inputmode="tel" placeholder="Ej: 3511234567 (sin 0 ni 15)" style="border:1.5px solid {{ telefonoBorder }};border-radius:10px;padding:12px 14px;font-size:15px;background:#FFFCF2;outline:none;width:100%"></input>
             </label>
             <sc-if value="{{ isAndreani }}" hint-placeholder-val="{{ true }}">
               <label style="display:flex;flex-direction:column;gap:5px">
                 <span style="font-size:12px;font-weight:600;color:#5E584B">Dirección (calle y número)</span>
-                <input value="{{ formDireccion }}" onChange="{{ onFormDireccion }}" autocomplete="street-address" style="border:1.5px solid {{ direccionBorder }};border-radius:10px;padding:12px 14px;font-size:15px;background:#FFFCF2;outline:none;width:100%"></input>
+                <input value="{{ formDireccion }}" onChange="{{ onFormDireccion }}" autocomplete="street-address" placeholder="Ej: San Martín 1234" style="border:1.5px solid {{ direccionBorder }};border-radius:10px;padding:12px 14px;font-size:15px;background:#FFFCF2;outline:none;width:100%"></input>
               </label>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
                 <label style="display:flex;flex-direction:column;gap:5px">
@@ -1093,7 +1093,11 @@ class Component extends DCLogic {
     const subtotal = cartItems.reduce((t, i) => t + i.price * i.qty, 0);
     const cartCount = s.cart.reduce((t, i) => t + i.qty, 0);
     const isAndreani = s.method === 'andreani';
-    const phoneValid = str => (str.match(/\d/g) || []).length >= 6;
+    const nameValid = str => /^[A-Za-zÀ-ÖØ-öø-ÿ'’\- ]{2,}$/.test(str.trim());
+    const phoneValid = str => { const d = str.replace(/\D/g, ''); return d.length >= 10 && d.length <= 12; };
+    const direccionValid = str => str.trim().length >= 5 && /\d/.test(str);
+    const localidadValid = str => /^[A-Za-zÀ-ÖØ-öø-ÿ'’\- ]{2,}$/.test(str.trim());
+    const zonaValid = str => str.trim().length >= 2;
     const invalidB = bad => bad ? '#C0392B' : '#16140F';
     const shipRate = s.shippingRates.find(r => r.provincia === s.formProvincia);
     const envioPrice = isAndreani && shipRate ? Number(shipRate.price) || 0 : 0;
@@ -1144,15 +1148,17 @@ class Component extends DCLogic {
       provinciaOptions: s.shippingRates.map(r => ({ value: r.provincia, label: `${r.provincia} — ${this.fmt(Number(r.price) || 0)}` })),
       formTransferName: s.formTransferName, onFormTransferName: e => this.setState({ formTransferName: e.target.value }),
       formErr: s.formErr,
-      nombreBorder: invalidB(s.formErr && !s.formNombre.trim()),
-      apellidoBorder: invalidB(s.formErr && !s.formApellido.trim()),
+      nombreBorder: invalidB(s.formErr && !nameValid(s.formNombre)),
+      apellidoBorder: invalidB(s.formErr && !nameValid(s.formApellido)),
       telefonoBorder: invalidB(s.formErr && !phoneValid(s.formTelefono)),
-      direccionBorder: invalidB(s.formErr && isAndreani && !s.formDireccion.trim()),
+      direccionBorder: invalidB(s.formErr && isAndreani && !direccionValid(s.formDireccion)),
       emailBorder: invalidB(s.formErr && isAndreani && !/\S+@\S+\.\S+/.test(s.formEmail)),
-      zonaBorder: invalidB(s.formErr && !isAndreani && !s.formZona.trim()),
-      localidadBorder: invalidB(s.formErr && isAndreani && !s.formLocalidad.trim()),
+      zonaBorder: invalidB(s.formErr && !isAndreani && !zonaValid(s.formZona)),
+      localidadBorder: invalidB(s.formErr && isAndreani && !localidadValid(s.formLocalidad)),
       provinciaBorder: invalidB(s.formErr && isAndreani && !s.formProvincia),
-      formErrMsg: isAndreani ? 'Completá todos los campos, elegí tu provincia y localidad, con un teléfono y email válidos.' : 'Completá nombre, apellido, un teléfono válido y la zona.',
+      formErrMsg: isAndreani
+        ? 'Revisá los campos marcados: nombre y apellido solo con letras, teléfono con 10 a 12 dígitos, dirección con calle y número, localidad y provincia completas, y un email válido.'
+        : 'Revisá los campos marcados: nombre y apellido solo con letras, teléfono con 10 a 12 dígitos y la zona completa.',
       doneMsg: 'Te abrimos WhatsApp con el resumen de tu pedido: enviá el mensaje para confirmarlo con Graciano. Si no se abrió solo, escribinos directo.',
       backToCart: () => this.setState({ infoOpen: false }),
       showShipTotal: isAndreani && !!s.formProvincia,
@@ -1165,11 +1171,11 @@ class Component extends DCLogic {
         let infoMsg;
         if (isAndreani) {
           if (s.cp.length !== 4) return this.setState({ cpErr: true, formErr: true });
-          const valid = s.formNombre.trim() && s.formApellido.trim() && phoneValid(s.formTelefono) && s.formDireccion.trim() && s.formLocalidad.trim() && s.formProvincia && /\S+@\S+\.\S+/.test(s.formEmail);
+          const valid = nameValid(s.formNombre) && nameValid(s.formApellido) && phoneValid(s.formTelefono) && direccionValid(s.formDireccion) && localidadValid(s.formLocalidad) && s.formProvincia && /\S+@\S+\.\S+/.test(s.formEmail);
           if (!valid) return this.setState({ formErr: true });
           infoMsg = `¡Hola Graciano! Confirmo mi pedido por Andreani:\n${cartItems.map(lineLabel).join('\n')}\nSubtotal: ${this.fmt(subtotal)}\nEnvío a ${s.formProvincia}: ${this.fmt(envioPrice)}\nTotal: ${this.fmt(totalConEnvio)}\n\nDatos de envío:\n${s.formNombre} ${s.formApellido}\nTel: ${s.formTelefono}\nDirección: ${s.formDireccion}, ${s.formLocalidad}, ${s.formProvincia}, CP ${s.cp}\nEmail para seguimiento: ${s.formEmail}\n\n${transferTxt}`;
         } else {
-          const valid = s.formNombre.trim() && s.formApellido.trim() && phoneValid(s.formTelefono) && s.formZona.trim();
+          const valid = nameValid(s.formNombre) && nameValid(s.formApellido) && phoneValid(s.formTelefono) && zonaValid(s.formZona);
           if (!valid) return this.setState({ formErr: true });
           infoMsg = `¡Hola Graciano! Quiero coordinar la entrega en Córdoba Capital:\n${cartItems.map(lineLabel).join('\n')}\nTotal: ${this.fmt(subtotal)}\n\nDatos:\n${s.formNombre} ${s.formApellido}\nTel: ${s.formTelefono}\nZona: ${s.formZona}`;
         }
